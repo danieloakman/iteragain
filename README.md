@@ -6,13 +6,14 @@
 ![tree-shakeable](https://img.shields.io/badge/tree--shakeable-yes-green)
 ![minified-size](https://img.shields.io/bundlephobia/min/iteragain)
 
-Another Javascript library for iterating. Available on [npm.js](https://www.npmjs.com/package/iteragain).
+Pure JavaScript Iterable, Iterator, and generator utilities, available on [npm.js](https://www.npmjs.com/package/iteragain).
 
-Pure JavaScript, Iterable/Iterator/Generator-function utilities. No dependencies and shipped with types as is.
+- Zero dependencies and ships with TypeScript types.
+- Lazy evaluation: values are only computed as they are consumed, which saves memory and skips unnecessary work.
+- Tree-shakeable, so you can import only the functions you use.
+- Two ways to use it: standalone functions like [map](https://danieloakman.github.io/iteragain/functions/map.map.html), [filter](https://danieloakman.github.io/iteragain/functions/filter.filter.html), and `reduce`, or method chaining by calling [iter](https://danieloakman.github.io/iteragain/functions/iter.iter.html), which returns an instance of the [ExtendedIterator](https://danieloakman.github.io/iteragain/classes/internal_ExtendedIterator.ExtendedIterator.html) class.
 
-Iterators and Iterables in Javascript has basically no supporting methods or functions. This package provides easy to use, lazy evaluation methods to save on memory and unnecessary processing. Support with using the already existing `next()` method and usage in "for of" loops, this makes using Iterators as easy as using an Array.
-
-This package can be used like in Python with standalone functions like [map](https://danieloakman.github.io/iteragain/functions/map.map.html), [filter](https://danieloakman.github.io/iteragain/functions/filter.filter.html), etc. Or be used with method chaining by calling [iter](https://danieloakman.github.io/iteragain/functions/iter.iter.html) which returns an instance of the [ExtendedIterator](https://danieloakman.github.io/iteragain/classes/internal_ExtendedIterator.ExtendedIterator.html) class. Either is supported for however you want to handle iterators.
+JavaScript Iterables and Iterators have almost no built-in helper methods. iteragain adds them, while still working with the existing `next()` method and `for...of` loops, so iterators are as easy to use as arrays.
 
 ## Documentation
 
@@ -56,6 +57,28 @@ nums = toArray(
     map([1, 2, 3, 4, 5], n => n * n),
     n => n % 2 === 0,
   ),
+); // [4, 16]
+```
+
+### Currying
+
+Most standalone functions support currying. Call a function with its arguments but without the iterator to get back a function that takes the iterator last. For example, `map(iterator, iteratee)` maps immediately, while `map(iteratee)` returns a function that takes the iterator. This makes functions easy to reuse and to pass to `pipe`.
+
+```js
+import { filter, map, pipe, range, toArray } from 'iteragain';
+
+// Curried functions take their arguments first and return a function that takes the iterator last.
+const evens = filter(n => n % 2 === 0);
+
+toArray(evens([1, 2, 3, 4])); // [2, 4]
+toArray(evens(range(10))); // [0, 2, 4, 6, 8]
+
+// Pass curried functions to `pipe`, with the initial value first.
+const squaresOfEvens = pipe(
+  [1, 2, 3, 4],
+  map(n => n * n),
+  evens,
+  toArray,
 ); // [4, 16]
 ```
 
