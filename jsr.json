@@ -1,5 +1,0 @@
-{
-  "name": "@danoaky/iteragain",
-  "version": "4.2.1",
-  "exports": "./src/index.ts"
-}
