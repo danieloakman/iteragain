@@ -19,9 +19,8 @@ export function divide(...args: any[]): any[] | ((arg: IteratorOrIterable<any>) 
   const quotient = Math.floor(array.length / n);
   const remainder = array.length % n;
   let stop = 0;
-  let start = 0;
   for (let i = 1; i < n + 1; i++) {
-    start = stop;
+    const start = stop;
     stop += i <= remainder ? quotient + 1 : quotient;
     result.push(toIterableIterator(toIterator(array.slice(start, stop))));
   }
