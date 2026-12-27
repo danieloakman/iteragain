@@ -16,7 +16,7 @@ export class FunctionIterator<TFunc extends (...args: any[]) => any, TSentinel =
   /** Works like any generator function `next` method */
   next(
     ...args: Parameters<TFunc>
-  ): IteratorResult<Exclude<ReturnType<TFunc>, TSentinel>, Exclude<ReturnType<TFunc>, TSentinel>> {
+  ): IteratorResult<Exclude<ReturnType<TFunc>, TSentinel>, undefined> {
     const result = this.func(...args);
     return result === this.sentinel
       ? ((this.func = (() => this.sentinel) as any), { done: true, value: undefined })
