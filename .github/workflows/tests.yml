@@ -2,6 +2,11 @@ name: Tests & Checks
 
 on:
   workflow_dispatch:
+    inputs:
+      refresh_lock:
+        description: Refresh bun.lock and push it to the branch
+        type: boolean
+        default: false
   push:
     branches: [master, main]
   pull_request:
@@ -18,7 +23,27 @@ on:
       - scripts/**
 
 jobs:
+  refresh-lock:
+    if: github.event_name == 'workflow_dispatch' && inputs.refresh_lock
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: eslint-10-flat-config
+      - uses: oven-sh/setup-bun@v2
+      - name: Refresh lockfile
+        run: |
+          bun install
+          git config user.name "Daniel (Oakman) Brown"
+          git config user.email "42539848+danieloakman@users.noreply.github.com"
+          git add bun.lock
+          git diff --cached --quiet || git commit -m "Update bun.lock for lint upgrades"
+          git push origin HEAD:eslint-10-flat-config
+
   test:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     # strategy:
