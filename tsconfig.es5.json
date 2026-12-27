@@ -3,6 +3,8 @@
   "compilerOptions": {
     "target": "es5",
     "module": "es2015",
+    "moduleResolution": "bundler",
+    "ignoreDeprecations": "6.0",
     "outDir": "./dist/es5"
   }
 }
