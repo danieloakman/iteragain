@@ -110,11 +110,10 @@
     "bm:prof": "node -r ts-node/register --prof src/benchmark/index.bm.ts",
     "docs:build": "typedoc --plugin typedoc-plugin-remove-references --includeVersion --entryPointStrategy expand src/",
     "docs:deploy": "bun run docs:build && bun gh-pages -d docs --nojekyll -u \"Daniel Oakman <42539848+danieloakman@users.noreply.github.com>\"",
-    "v:patch": "npm version patch -f -m \"Upgrade package version to v%s\"",
-    "v:minor": "npm version minor -f -m \"Upgrade package version to v%s\"",
-    "v:major": "npm version major -f -m \"Upgrade package version to v%s\"",
-    "preversion": "bun run check && bun run lint && bun run coverage",
-    "postversion": "git push --follow-tags"
+    "release": "node scripts/release.mjs auto",
+    "v:patch": "node scripts/release.mjs patch",
+    "v:minor": "node scripts/release.mjs minor",
+    "v:major": "node scripts/release.mjs major"
   },
   "sideEffects": false,
   "types": "./dist/types/index.d.ts"
