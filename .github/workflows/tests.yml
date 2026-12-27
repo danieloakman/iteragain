@@ -7,7 +7,15 @@ on:
   pull_request:
     branches: [master, main]
     paths:
-      - src/**/*
+      - src/**
+      - package.json
+      - bun.lock
+      - bunfig.toml
+      - tsconfig*.json
+      - .eslintrc.json
+      - .prettierrc
+      - .github/workflows/**
+      - scripts/**
 
 jobs:
   test:
