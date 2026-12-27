@@ -6,7 +6,7 @@ node_modules
 scripts
 src
 .eslintcache
-.eslintrc.*
+eslint.config.*
 bunfig.toml
 .gitignore
 .npmignore
