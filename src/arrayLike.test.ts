@@ -47,4 +47,20 @@ describe('arrayLike', () => {
     equal([...arr3], [0, 1, 2]);
     equal(arr3[0], 0);
   });
+
+  it('should iterate from the start after partial indexed access', async function () {
+    const arr = arrayLike(range(4));
+    equal(arr[1], 1);
+    equal(arr.length, 2);
+    equal([...arr], [0, 1, 2, 3]);
+    equal(arr.length, 4);
+  });
+
+  it('should work with Array.from and a mapping function', async function () {
+    const arr = arrayLike(range(4));
+    equal(
+      Array.from(arr, n => n * 2),
+      [0, 2, 4, 6],
+    );
+  });
 });

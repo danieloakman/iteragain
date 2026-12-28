@@ -26,4 +26,24 @@ describe('cycle', () => {
   it('should yield nothing when taking from empty cycle', async function () {
     equal([...take(cycle([]), 3)], []);
   });
+
+  it('should cycle a single value', async function () {
+    equal(take(cycle([9]), 4), [9, 9, 9, 9]);
+  });
+
+  it('should pull values from the source lazily', async function () {
+    let pulls = 0;
+    function* source(): Generator<number> {
+      pulls++;
+      yield 1;
+      pulls++;
+      yield 2;
+      pulls++;
+      yield 3;
+    }
+    const it = cycle(source());
+    equal(pulls, 0);
+    equal(take(it, 2), [1, 2]);
+    equal(pulls, 2);
+  });
 });
