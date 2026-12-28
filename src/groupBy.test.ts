@@ -48,4 +48,24 @@ describe('groupBy', () => {
       [1, 3],
     );
   });
+
+  it('should yield nothing for empty input', async function () {
+    equal([...groupBy([] as number[])], []);
+  });
+
+  it('should yield a single group for a single value', async function () {
+    equal([...groupBy([7])], [[7, [7]]]);
+  });
+
+  it('should keep separate groups when the same key appears again later', async function () {
+    equal(
+      [...groupBy([1, 1, 2, 3, 1])],
+      [
+        [1, [1, 1]],
+        [2, [2]],
+        [3, [3]],
+        [1, [1]],
+      ],
+    );
+  });
 });

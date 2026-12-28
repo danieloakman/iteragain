@@ -1,6 +1,6 @@
 import { describe, it } from 'bun:test';
-import { equal, expectType } from './internal/test-utils';
-import { flatMap, pipe, repeat, toArray } from '.';
+import { equal, expectType, throws } from './internal/test-utils';
+import { count, flatMap, pipe, repeat, take, toArray } from '.';
 
 describe('flatMap', () => {
   it('matches native flatMap behavior on nested arrays', async function () {
@@ -47,5 +47,49 @@ describe('flatMap', () => {
 
   it('infers mixed number string buffer iterator type', async function () {
     expectType<IterableIterator<number | string | Buffer>>(flatMap([1, 2, 3], n => [n, n.toString(), Buffer.from('')]));
+  });
+
+  it('should yield nothing for empty input or empty mapped arrays', async function () {
+    equal([...flatMap([] as number[], n => [n])], []);
+    equal([...flatMap([1, 2, 3], () => [] as number[])], []);
+  });
+
+  it('should keep non-iterable falsy results as single values', async function () {
+    equal([...flatMap([1, 2, 3], n => n - 1)], [0, 1, 2]);
+    equal([...flatMap([1, 2], () => '')], ['', '']);
+    equal([...flatMap([1, 2], () => false)], [false, false]);
+  });
+
+  it('should flatten only one level', async function () {
+    equal(
+      [...flatMap([1, 2], () => [[1, 2]])],
+      [
+        [1, 2],
+        [1, 2],
+      ],
+    );
+  });
+
+  it('should not call the iteratee until values are consumed', async function () {
+    let calls = 0;
+    const it = flatMap(count(), n => {
+      calls++;
+      return [n, n];
+    });
+    equal(calls, 0);
+    equal(take(it, 3), [0, 0, 1]);
+    equal(calls, 2);
+  });
+
+  it('should propagate errors from the iteratee', async function () {
+    throws(
+      () => [
+        ...flatMap([1, 2, 3], n => {
+          if (n === 2) throw new Error('flatMap boom');
+          return [n];
+        }),
+      ],
+      /flatMap boom/,
+    );
   });
 });
