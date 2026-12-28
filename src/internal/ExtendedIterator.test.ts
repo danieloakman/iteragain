@@ -1,7 +1,7 @@
 import { describe, it } from 'bun:test';
-import { equal, notEqual, assert, throws } from './test-utils';
+import { equal, notEqual, assert, throws, expectType } from './test-utils';
 import { MAX_EMPTY_ERROR, MINMAX_EMPTY_ERROR, MIN_EMPTY_ERROR, REDUCE_EMPTY_ERROR } from './emptyIteratorError';
-import { compress, isIterable, isIterator, iter, pipe, range, toArray, zip } from '..';
+import { compress, count, isIterable, isIterator, iter, pipe, range, toArray, zip } from '..';
 
 describe('ExtendedIterator', function () {
   it('does implement IterableIterator', async function () {
@@ -753,5 +753,154 @@ describe('ExtendedIterator', function () {
     iter(range(10)).forEach(n => assert(map3.get(n.toString())?.n === n * 2));
     // This iterator's type does not extend `any[]`:
     throws(() => iter(range(10)).toMap());
+  });
+
+  it('is lazy until values are consumed', async function () {
+    let mapped = 0;
+    let filtered = 0;
+    let tapped = 0;
+    let flattened = 0;
+    let taken = 0;
+    const it = iter(count())
+      .map(n => (mapped++, n))
+      .filter(n => (filtered++, n % 2 === 0))
+      .tap(() => tapped++)
+      .flatMap(n => (flattened++, [n, n]))
+      .takeWhile(n => (taken++, n < 4));
+    equal([mapped, filtered, tapped, flattened, taken], [0, 0, 0, 0, 0]);
+    equal(it.take(3), [0, 0, 2]);
+    equal([mapped, filtered, tapped, flattened, taken], [3, 3, 2, 2, 3]);
+  });
+
+  it('propagates callback errors when consumed, not when chained', async function () {
+    let calls = 0;
+    const it = iter([1, 2, 3]).map(n => {
+      calls++;
+      if (n === 2) throw new Error('boom');
+      return n;
+    });
+    equal(calls, 0);
+    equal(it.next(), { value: 1, done: false });
+    throws(() => it.toArray(), /boom/);
+    equal(calls, 2);
+  });
+
+  it('matches an equivalent array pipeline', async function () {
+    const input = range(20).toArray();
+    const expected = input.filter(n => n % 3 === 0).map(n => n * 2);
+    equal(
+      iter(input)
+        .filter(n => n % 3 === 0)
+        .map(n => n * 2)
+        .toArray(),
+      expected,
+    );
+    const expectedPairs: [number, number][] = [];
+    for (let i = 1; i < expected.length; i++) expectedPairs.push([expected[i - 1], expected[i]]);
+    equal(
+      iter(input)
+        .filter(n => n % 3 === 0)
+        .map(n => n * 2)
+        .pairwise()
+        .toArray(),
+      expectedPairs,
+    );
+  });
+
+  it('yields empty results through a chain on empty input', async function () {
+    equal(
+      iter([] as number[])
+        .map(n => n)
+        .filter(() => true)
+        .takeWhile(() => true)
+        .dropWhile(() => false)
+        .flatMap(n => [n])
+        .pairwise()
+        .triplewise()
+        .chunks(2)
+        .windows(2, 1)
+        .unique()
+        .toArray(),
+      [],
+    );
+  });
+
+  it('take and consume with zero leave values untouched', async function () {
+    const it = iter([1, 2, 3]);
+    equal(it.take(0), []);
+    equal(it.consume(0), undefined);
+    equal(it.toArray(), [1, 2, 3]);
+  });
+
+  it('take beyond the remaining values returns all remaining values', async function () {
+    const it = iter([1, 2, 3]);
+    equal(it.take(2), [1, 2]);
+    equal(it.take(5), [3]);
+    // @ts-expect-error
+    equal(it.take(1), []);
+  });
+
+  it('handles single value edge cases across methods', async function () {
+    equal(iter([7]).min(), 7);
+    equal(iter([7]).max(), 7);
+    equal(iter([7]).minmax(), [7, 7]);
+    equal(iter([7]).pairwise().toArray(), []);
+    equal(iter([7]).triplewise().toArray(), []);
+    equal(iter([7]).chunks(2).toArray(), [[7]]);
+    equal(iter([7]).windows(2, 1).toArray(), []);
+    equal(iter([7]).reverse().toArray(), [7]);
+    equal(iter([7]).join('-'), '7');
+    equal(
+      iter([7]).reduce((a, b) => a + b),
+      7,
+    );
+  });
+
+  it('min, max, and minmax keep the first value on ties', async function () {
+    const a = { v: 1, k: 'a' };
+    const b = { v: 1, k: 'b' };
+    equal(
+      iter([a, b]).min(x => x.v),
+      a,
+    );
+    equal(
+      iter([a, b]).max(x => x.v),
+      a,
+    );
+    equal(
+      iter([a, b]).minmax(x => x.v),
+      [a, a],
+    );
+  });
+
+  it('works with infinite input when bounded by take', async function () {
+    equal(
+      iter(count())
+        .map(n => n * 2)
+        .filter(n => n % 4 === 0)
+        .take(3),
+      [0, 4, 8],
+    );
+  });
+
+  it('sort uses numeric ordering by default', async function () {
+    equal(iter([10, 2, 1]).sort().toArray(), [1, 2, 10]);
+  });
+
+  it('zip stops on an empty other iterator', async function () {
+    equal(iter([1, 2, 3]).zip([]).toArray(), []);
+  });
+
+  it('promiseAll resolves an empty iterator', async function () {
+    equal(await iter([] as Promise<number>[]).promiseAll(), []);
+  });
+
+  it('infers types through a fluent chain', async function () {
+    const result = iter([1, 2, 3])
+      .filter(n => n > 1)
+      .map(n => n.toString())
+      .toArray();
+    expectType<string[]>(result);
+    equal(result, ['2', '3']);
   });
 });
