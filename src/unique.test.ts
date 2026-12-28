@@ -1,5 +1,5 @@
 import { describe, it } from 'bun:test';
-import { equal } from './internal/test-utils';
+import { equal, assert } from './internal/test-utils';
 import { pipe, toArray, unique } from '.';
 
 describe('unique', () => {
@@ -44,5 +44,25 @@ describe('unique', () => {
       ).join(''),
       'ABCD',
     );
+  });
+
+  it('should yield nothing for empty input', async function () {
+    equal([...unique([] as number[])], []);
+  });
+
+  it('should treat NaN as a duplicate value', async function () {
+    equal([...unique([NaN, NaN, 1, 1])], [NaN, 1]);
+  });
+
+  it('should deduplicate objects by reference identity', async function () {
+    const a = { id: 1 };
+    const b = { id: 1 };
+    const result = [...unique([a, b, a])];
+    equal(result.length, 2);
+    assert(result[0] === a && result[1] === b);
+  });
+
+  it('should combine justSeen with an iteratee', async function () {
+    equal([...unique(['a', 'A', 'a', 'b', 'B'], { justSeen: true, iteratee: v => v.toLowerCase() })], ['a', 'b']);
   });
 });

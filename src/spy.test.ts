@@ -20,4 +20,22 @@ describe('spy', () => {
       [1, 2, 3],
     );
   });
+
+  it('should handle empty input', async function () {
+    const [head, rest] = spy([] as number[], 2);
+    equal(head.length, 0);
+    equal([...rest], []);
+  });
+
+  it('should return all available values when ahead is larger than the input', async function () {
+    const [head, rest] = spy([1, 2], 5);
+    equal([...head], [1, 2]);
+    equal([...rest], [1, 2]);
+  });
+
+  it('should default to peeking one value when called with only an iterator', async function () {
+    const [head, rest] = spy<number[]>([1, 2]);
+    equal([...head], [1]);
+    equal([...rest], [1, 2]);
+  });
 });

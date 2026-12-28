@@ -1,6 +1,6 @@
 import { describe, it } from 'bun:test';
 import { equal, expectType, throws } from './internal/test-utils';
-import { filter, pipe, range, toArray, windows } from '.';
+import { filter, pipe, range, take, toArray, windows } from '.';
 
 describe('windows', () => {
   it('should create sliding windows of the given size and step', async function () {
@@ -58,5 +58,31 @@ describe('windows', () => {
 
   it('should throw when step is zero', async function () {
     throws(() => [...windows([1, 2, 3], 2, 0)], RangeError);
+  });
+
+  it('should throw when size or step is negative', async function () {
+    throws(() => [...windows([1, 2, 3], -1, 1)], RangeError);
+    throws(() => [...windows([1, 2, 3], 1, -1)], RangeError);
+  });
+
+  it('should yield nothing for empty input', async function () {
+    equal([...windows([], 2, 1)], []);
+    equal([...windows([], 2, 1, 0)], []);
+  });
+
+  it('should support windows shorter than the offset', async function () {
+    equal([...windows([1, 2, 3, 4, 5], 1, 2)], [[1], [3], [5]]);
+  });
+
+  it('should pad a single incomplete trailing window', async function () {
+    equal([...windows([1, 2], 3, 1, 0)], [[1, 2, 0]]);
+  });
+
+  it('should work lazily with infinite input', async function () {
+    equal(take(windows(range(10), 2, 2), 3), [
+      [0, 1],
+      [2, 3],
+      [4, 5],
+    ]);
   });
 });
