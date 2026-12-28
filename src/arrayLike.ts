@@ -40,13 +40,13 @@ export function arrayLike<T>(arg: IteratorOrIterable<T>): readonly T[] {
     getOwnPropertyDescriptor(_, prop): PropertyDescriptor | undefined {
       return Object.getOwnPropertyDescriptor(it.elements, prop);
     },
-    set(_: unknown, prop: string): boolean {
+    set(_: T[], prop: string): boolean {
       throw new TypeError(`Cannot assign to read only property '${prop.toString()}' of ArrayLikeIterator.`);
     },
-    deleteProperty(_: unknown, prop: string): boolean {
+    deleteProperty(_: T[], prop: string): boolean {
       throw new TypeError(`Cannot delete property '${prop.toString()}' of ArrayLikeIterator.`);
     },
-    defineProperty(_: unknown, prop: string): boolean {
+    defineProperty(_: T[], prop: string): boolean {
       throw new TypeError(`Cannot define property '${prop.toString()}' of ArrayLikeIterator.`);
     },
   });

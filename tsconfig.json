@@ -1,10 +1,10 @@
 {
   "compilerOptions": {
-    "module": "CommonJS",
-    "esModuleInterop": false,
-    "allowSyntheticDefaultImports": false,
-    "target": "es6",
-    "moduleResolution": "node",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "es2015",
+    "rootDir": "./src",
+    "types": ["bun", "node"],
     "incremental": false,
     "sourceMap": true,
     "outDir": "./dist/cjs",
