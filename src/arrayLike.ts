@@ -13,7 +13,6 @@ import type { IteratorOrIterable } from './types';
  */
 export function arrayLike<T>(arg: IteratorOrIterable<T>): readonly T[] {
   const it = seekable(arg);
-  // eslint-disable-next-line no-undef
   return new Proxy([], {
     get(target, prop): unknown {
       if (prop === 'length') return it.elements.length;

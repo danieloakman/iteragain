@@ -12,7 +12,7 @@ on:
       - bun.lock
       - bunfig.toml
       - tsconfig*.json
-      - .eslintrc.json
+      - eslint.config.js
       - .prettierrc
       - .github/workflows/**
       - scripts/**
