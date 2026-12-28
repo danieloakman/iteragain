@@ -64,4 +64,14 @@ describe('promiseAll', () => {
   it('concurrency 0', () => {
     expect(() => promiseAll(iter(range(10)), { concurrency: 0 })).toThrow('Concurrency must be positive');
   });
+
+  it('should resolve plain non-promise values', async () => {
+    equal(await promiseAll([1, 2, 3]), [1, 2, 3]);
+    equal(await promiseAll([1, 2, 3], { concurrency: 2 }), [1, 2, 3]);
+  });
+
+  it('should resolve an empty iterator', async () => {
+    equal(await promiseAll([]), []);
+    equal(await promiseAll([], { concurrency: 2 }), []);
+  });
 });

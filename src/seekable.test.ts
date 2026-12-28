@@ -74,4 +74,28 @@ describe('seekable', () => {
     it.seek(0);
     equal([it.next().value, it.next().value], [1, 2]);
   });
+
+  it('should expose done state and allow seeking back after exhaustion', async function () {
+    const it = seekable([1, 2, 3]);
+    equal(it.done, false);
+    equal([it.next().value, it.next().value, it.next().value], [1, 2, 3]);
+    equal(it.next(), { done: true, value: undefined });
+    equal(it.done, true);
+    it.seek(0);
+    equal(it.done, false);
+    equal(it.next().value, 1);
+  });
+
+  it('should peek without consuming values', async function () {
+    const it = seekable([1, 2, 3]);
+    equal(it.peek(), [1]);
+    equal(it.peek(2), [1, 2]);
+    equal([it.next().value, it.next().value, it.next().value], [1, 2, 3]);
+    equal(it.next(), { done: true, value: undefined });
+  });
+
+  it('should return itself from Symbol.iterator', async function () {
+    const it = seekable([1, 2]);
+    equal(it[Symbol.iterator](), it);
+  });
 });
