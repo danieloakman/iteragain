@@ -20,4 +20,21 @@ describe('isIterator', () => {
   it('returns false for null', async function () {
     assert(!isIterator(null));
   });
+
+  it('returns false for arrays, strings, and undefined', async function () {
+    assert(!isIterator([1, 2, 3]));
+    assert(!isIterator('abc'));
+    assert(!isIterator(undefined));
+  });
+
+  it('returns false for objects without a next function', async function () {
+    assert(!isIterator({}));
+    assert(!isIterator({ next: 1 }));
+    assert(!isIterator({ next: 'not a function' }));
+  });
+
+  it('returns true for built-in and custom iterators', async function () {
+    assert(isIterator([1, 2][Symbol.iterator]()));
+    assert(isIterator({ next: () => ({ done: true, value: undefined }) }));
+  });
 });

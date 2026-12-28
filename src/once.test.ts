@@ -20,4 +20,17 @@ describe('once', () => {
   it('should yield undefined when value is undefined', async function () {
     equal([...once(undefined)], [undefined]);
   });
+
+  it('should yield falsy values', async function () {
+    equal([...once(0)], [0]);
+    equal([...once('')], ['']);
+    equal([...once(false)], [false]);
+    equal([...once(null)], [null]);
+  });
+
+  it('should be exhausted after one full pass', async function () {
+    const it = once(42);
+    equal([...it], [42]);
+    equal([...it], []);
+  });
 });
