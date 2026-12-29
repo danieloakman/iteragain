@@ -40,4 +40,12 @@ describe('divide', () => {
     // const a = toArray(divide(range(1, 4), 2));
     //    ^?
   });
+
+  it('should return empty parts for empty input', async function () {
+    equal(divide([] as number[], 3).map(toArray), [[], [], []]);
+  });
+
+  it('should keep all values in one part when n is one', async function () {
+    equal(divide(range(3), 1).map(toArray), [[0, 1, 2]]);
+  });
 });

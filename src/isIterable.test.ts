@@ -37,4 +37,25 @@ describe('isIterable', () => {
   it('returns false for null', async function () {
     assert(!isIterable(null));
   });
+
+  it('returns false for plain objects, primitives, and functions', async function () {
+    assert(!isIterable({ a: 1 }));
+    assert(!isIterable(42));
+    assert(!isIterable(undefined));
+    assert(!isIterable(() => {}));
+  });
+
+  it('returns true for generators and custom iterables', async function () {
+    function* gen(): Generator<number> {
+      yield 1;
+    }
+    assert(isIterable(gen()));
+    assert(
+      isIterable({
+        *[Symbol.iterator](): Generator<number> {
+          yield 1;
+        },
+      }),
+    );
+  });
 });

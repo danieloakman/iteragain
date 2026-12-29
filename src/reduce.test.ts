@@ -41,4 +41,53 @@ describe('reduce', () => {
       0,
     );
   });
+
+  it('should return the only value without calling the reducer', async function () {
+    let calls = 0;
+    equal(
+      reduce([5], (acc, n) => {
+        calls++;
+        return acc + n;
+      }),
+      5,
+    );
+    equal(calls, 0);
+  });
+
+  it('should call the reducer once for a single value with an initial value', async function () {
+    equal(
+      reduce([5], (acc, n) => acc + n, 10),
+      15,
+    );
+  });
+
+  it('should pass the accumulator result to the next reducer call', async function () {
+    const calls: [number, number][] = [];
+    equal(
+      reduce([1, 2, 3], (acc, n) => {
+        calls.push([acc, n]);
+        return acc + n;
+      }),
+      [1, 2, 3].reduce((acc, n) => acc + n),
+    );
+    equal(calls, [
+      [1, 2],
+      [3, 3],
+    ]);
+  });
+
+  it('should work curried without an initial value', async function () {
+    equal(reduce((acc: number, n: number) => acc + n)([1, 2, 3]), 6);
+  });
+
+  it('should propagate errors from the reducer', async function () {
+    throws(
+      () =>
+        reduce([1, 2, 3], (acc, n) => {
+          if (n === 2) throw new Error('reduce boom');
+          return acc + n;
+        }),
+      /reduce boom/,
+    );
+  });
 });

@@ -28,4 +28,16 @@ describe('distribute', () => {
     // const a = toArray(distribute(['', 2], 2));
     //    ^?
   });
+
+  it('should return empty buckets when there are more buckets than values', async function () {
+    equal([...distribute(range(2), 4)].map(toArray), [[0], [1], [], []]);
+  });
+
+  it('should return an empty bucket for each part of empty input', async function () {
+    equal([...distribute([] as number[], 3)].map(toArray), [[], [], []]);
+  });
+
+  it('should keep all values in one bucket when n is one', async function () {
+    equal([...distribute(range(3), 1)].map(toArray), [[0, 1, 2]]);
+  });
 });

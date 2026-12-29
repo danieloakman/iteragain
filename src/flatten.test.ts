@@ -56,4 +56,25 @@ describe('flatten', () => {
     // const a = toArray(flatten([[1, 2, 3, '', [['']]], [['']]], 1));
     // //    ^?
   });
+
+  it('should yield nothing for empty input', async function () {
+    equal([...flatten([] as unknown[])], []);
+  });
+
+  it('should leave non-iterable primitives and nullish values intact', async function () {
+    equal([...flatten([1, null, undefined, false, 'abc'])], [1, null, undefined, false, 'abc']);
+  });
+
+  it('should flatten nested sets, iterators, and empty arrays', async function () {
+    function* gen(): Generator<number> {
+      yield 1;
+      yield 2;
+    }
+    equal([...flatten([new Set([3, 4]), [], [gen()]])], [3, 4, 1, 2]);
+  });
+
+  it('should flatten deeper levels when a depth is given', async function () {
+    equal([...flatten([[[[1]]]], 2)], [[1]]);
+    equal([...flatten([[[[1]]]], 3)], [1]);
+  });
 });

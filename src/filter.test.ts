@@ -1,6 +1,6 @@
 import { describe, it } from 'bun:test';
-import { equal } from './internal/test-utils';
-import { filter, pipe, range, toArray } from '.';
+import { equal, throws } from './internal/test-utils';
+import { count, filter, pipe, range, take, toArray } from '.';
 
 describe('filter', () => {
   it('should filter even numbers from range', async function () {
@@ -34,6 +34,38 @@ describe('filter', () => {
         toArray,
       ),
       [6, 8],
+    );
+  });
+
+  it('should yield nothing for empty input', async function () {
+    equal([...filter([] as number[], () => true)], []);
+  });
+
+  it('should not call the predicate until values are consumed', async function () {
+    let calls = 0;
+    const it = filter(count(), n => {
+      calls++;
+      return n % 2 === 0;
+    });
+    equal(calls, 0);
+    equal(take(it, 2), [0, 2]);
+    equal(calls, 3);
+  });
+
+  it('should keep falsy values when the predicate accepts them', async function () {
+    equal([...filter([0, '', false] as unknown[], () => true)], [0, '', false]);
+    equal([...filter([0, '', false] as unknown[], Boolean)], []);
+  });
+
+  it('should propagate errors from the predicate', async function () {
+    throws(
+      () => [
+        ...filter([1, 2, 3], n => {
+          if (n === 2) throw new Error('filter boom');
+          return true;
+        }),
+      ],
+      /filter boom/,
     );
   });
 

@@ -34,4 +34,22 @@ describe('shuffle', () => {
     assert(!includes(shuffle(range(10), 0), undefined));
     assert(!includes(shuffle(range(10), -0), undefined));
   });
+
+  it('should handle empty and single-element inputs', async function () {
+    equal([...shuffle([])], []);
+    equal([...shuffle([5])], [5]);
+  });
+
+  it('should not mutate the input array', async function () {
+    const input = [1, 2, 3, 4];
+    const result = [...shuffle(input, 0.5)];
+    equal(input, [1, 2, 3, 4]);
+    equal(result.length, 4);
+    assert(
+      result
+        .slice()
+        .sort((a, b) => a - b)
+        .every((v, i) => v === i + 1),
+    );
+  });
 });

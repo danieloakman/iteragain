@@ -25,4 +25,30 @@ describe('resume', () => {
     );
     equal([...it2, ...it2, ...it2], ['5', '8', '13', '5', '8', '13']);
   });
+
+  it('should yield only one pass when times is zero', async function () {
+    const it = resume([0, 1], 0);
+    equal([...it], [0, 1]);
+    equal([...it], []);
+  });
+
+  it('should yield one pass plus the requested number of extra passes', async function () {
+    const it = resume([0, 1], 2);
+    equal([...it], [0, 1]);
+    equal([...it], [0, 1]);
+    equal([...it], [0, 1]);
+    equal([...it], []);
+  });
+
+  it('should replay all values after partial consumption', async function () {
+    const it = resume([0, 1, 2], 1);
+    equal(it.next(), { value: 0, done: false });
+    equal([...it], [1, 2]);
+    equal([...it], [0, 1, 2]);
+    equal([...it], []);
+  });
+
+  it('should yield nothing for empty input', async function () {
+    equal([...resume([], 2)], []);
+  });
 });

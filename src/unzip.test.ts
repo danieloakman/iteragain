@@ -25,4 +25,21 @@ describe('unzip', () => {
   it('should treat scalar iterable as single column', async function () {
     equal([...unzip([0, 1, 2])[0]!], [0, 1, 2]);
   });
+
+  it('should unzip a single row', async function () {
+    const rows: [string, number][] = [['a', 1]];
+    equal(unzip(rows).map(toArray), [['a'], [1]]);
+  });
+
+  it('should unzip rows with three columns', async function () {
+    const rows: [string, number, boolean][] = [
+      ['a', 1, true],
+      ['b', 2, false],
+    ];
+    equal(unzip(rows).map(toArray), [
+      ['a', 'b'],
+      [1, 2],
+      [true, false],
+    ]);
+  });
 });
