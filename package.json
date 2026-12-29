@@ -7,7 +7,6 @@
     "url": "git+https://github.com/danieloakman/iteragain.git"
   },
   "main": "./dist/cjs/index.js",
-  "module": "./dist/esm5/index.js",
   "devDependencies": {
     "@danoaky/js-utils": "^0.31.1",
     "@eslint/js": "^10.0.1",
@@ -30,10 +29,10 @@
     "prettier": "^3.10.3",
     "rimraf": "^6.1.6",
     "rxjs": "^7.8.2",
-    "typedoc": "^0.28.20",
     "typedoc-plugin-remove-references": "0.0.6",
     "typedoc-plugin-rename-defaults": "^0.7.3",
-    "typescript": "^6.0.3"
+    "typedoc-ts7": "0.28.21",
+    "typescript": "7.1.2"
   },
   "exports": {
     ".": {
@@ -43,8 +42,7 @@
         "require": "./dist/cjs/index.js"
       },
       "import": "./dist/esm/index.js",
-      "require": "./dist/cjs/index.js",
-      "default": "./dist/es5/index.js"
+      "require": "./dist/cjs/index.js"
     },
     "./internal/*": {
       "types": "./dist/types/internal/*.d.ts",
@@ -53,8 +51,7 @@
         "require": "./dist/cjs/internal/*.js"
       },
       "import": "./dist/esm/internal/*.js",
-      "require": "./dist/cjs/internal/*.js",
-      "default": "./dist/es5/internal/*.js"
+      "require": "./dist/cjs/internal/*.js"
     },
     "./*": {
       "types": "./dist/types/*.d.ts",
@@ -63,8 +60,7 @@
         "require": "./dist/cjs/*.js"
       },
       "import": "./dist/esm/*.js",
-      "require": "./dist/cjs/*.js",
-      "default": "./dist/es5/*.js"
+      "require": "./dist/cjs/*.js"
     },
     "./package.json": "./package.json"
   },
@@ -97,12 +93,12 @@
   ],
   "license": "ISC",
   "scripts": {
-    "build": "concurrently \"tsc -p tsconfig.json\" \"tsc -p tsconfig.es5.json\" \"tsc -p tsconfig.esm.json\" \"tsc -p tsconfig.types.json\" && node scripts/write-node-esm-wrappers.mjs",
+    "build": "concurrently \"tsc -p tsconfig.json\" \"tsc -p tsconfig.esm.json\" \"tsc -p tsconfig.types.json\" && node scripts/write-node-esm-wrappers.mjs",
     "clean": "rimraf dist iteragain*.tgz",
     "asyncify": "ts-node ./scripts/asyncify.ts",
     "asyncify:watch": "ts-node ./scripts/asyncify.ts -w",
     "asyncify:clean": "ts-node ./scripts/asyncify.ts -c",
-    "lint": "eslint src",
+    "lint": "bun lint --no-script src",
     "format": "prettier --write \"src/**/*.ts\"",
     "test": "bun test ./src",
     "check": "tsc -p tsconfig.test.json",
@@ -118,5 +114,11 @@
     "v:major": "node scripts/release.mjs major"
   },
   "sideEffects": false,
-  "types": "./dist/types/index.d.ts"
+  "types": "./dist/types/index.d.ts",
+  "engines": {
+    "bun": ">=1.5.0"
+  },
+  "overrides": {
+    "typedoc": "npm:typedoc-ts7@0.28.21"
+  }
 }
